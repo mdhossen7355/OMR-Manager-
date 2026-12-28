@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>শ্রেণিভিত্তিক OMR পরীক্ষা ফলাফল ব্যবস্থাপনা</title>
+<style>
+:root{
+ --navy:#18324b;--blue:#285f8f;--blue-soft:#eaf2f8;--ink:#243342;
+ --muted:#667788;--line:#d8e0e7;--bg:#f4f6f8;--white:#fff;
+ --green:#287a57;--green-soft:#eaf5ef;--red:#b54747;--red-soft:#fbefef;
+ --amber:#946b22;--amber-soft:#fff7e7;--shadow:0 3px 14px rgba(24,50,75,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 8% 3%,#e2effa 0,transparent 24%),radial-gradient(circle at 94% 18%,#e7f5ed 0,transparent 22%),linear-gradient(180deg,#f6f9fc,#eef3f7);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.55}
+header{background:linear-gradient(125deg,#142d45,#285f8f 68%,#4385a8);color:#fff;padding:26px 16px;position:relative;overflow:hidden}header:after{content:"✦  ◇  ✦";position:absolute;right:5%;top:8px;font-size:42px;letter-spacing:12px;color:#ffffff22;transform:rotate(-10deg)}
+.head{max-width:1120px;margin:auto}
+h1{font-size:23px;margin:0 0 4px;font-weight:700}
+header p{margin:0;color:#d9e4ec;font-size:13px}
+main{max-width:1120px;margin:22px auto;padding:0 14px 40px}
+.card{background:linear-gradient(145deg,#fff,#fbfdff);border:1px solid #dce6ee;border-radius:17px;padding:19px;margin-bottom:17px;box-shadow:0 8px 24px rgba(24,50,75,.075);position:relative;overflow:hidden}.card:before{content:"";position:absolute;right:-26px;top:-30px;width:94px;height:94px;border-radius:50%;background:linear-gradient(135deg,#eaf3fb88,#e5f4eb66);pointer-events:none}
+.card h2{font-size:19px;margin:0 0 5px;color:var(--navy);position:relative;padding-left:31px}.card h2:before{content:"✧";position:absolute;left:0;top:-1px;width:23px;height:23px;border-radius:8px;background:#eaf2f8;color:#2b6898;display:grid;place-items:center;font-size:17px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:13px;font-weight:650;color:#35495b}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid #cbd5de;border-radius:10px;background:#fff;padding:11px 12px;width:100%;outline:none;box-shadow:inset 0 1px 2px #1a35500a}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(40,95,143,.12)}
+textarea{resize:vertical;min-height:120px}
+button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;background:var(--blue);color:#fff}
+button:hover{filter:brightness(.96)}
+button.secondary{background:#e9eef3;color:var(--navy);border:1px solid #d2dce5}
+button.green{background:var(--green)}
+button.danger{background:#fff;color:var(--red);border:1px solid #e5bebe}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.status{font-size:13px;margin-top:10px;color:var(--muted)}
+.status.ok{color:var(--green)}.status.err{color:var(--red)}
+.roster-rows{display:flex;flex-direction:column;gap:9px}
+.roster-row{display:grid;grid-template-columns:42px minmax(0,1.6fr) minmax(105px,.55fr) auto;gap:9px;align-items:center}
+.roster-index{height:42px;display:flex;align-items:center;justify-content:center;background:#edf2f6;border:1px solid var(--line);border-radius:8px;color:var(--navy);font-weight:700;font-size:13px}
+.roster-row input{min-width:0}
+.roster-row button{padding:8px 11px}
+.roster-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0;color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:650}
+.preview{display:none;max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#f8fafb}
+.calibration{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.notice{background:var(--amber-soft);border:1px solid #f0dfb8;border-radius:8px;padding:10px 12px;color:#71531d;font-size:13px;margin:12px 0}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:600px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f2f5f8;color:#405568;font-weight:700}
+tr:last-child td{border-bottom:0}
+.score{font-weight:750;color:var(--navy);font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}
+.hidden{display:none!important}
+@media(max-width:680px){.grid,.calibration{grid-template-columns:1fr}.roster-row{grid-template-columns:34px minmax(0,1fr) minmax(82px,.6fr) auto}.roster-row button{padding:7px 9px;font-size:11px}.card{padding:14px}h1{font-size:20px}}
+
+.pdf-archive-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+.pdf-file-card{border:1px solid #d7e3ed;border-radius:13px;padding:12px;background:linear-gradient(145deg,#fff,#f5f9fd);display:flex;gap:10px;align-items:center;min-width:0}
+.pdf-file-icon{width:43px;height:48px;border-radius:9px;background:#eaf2fb;color:#285f8f;display:grid;place-items:center;font-size:22px;flex:none}
+.pdf-file-meta{min-width:0;flex:1}.pdf-file-meta strong{display:block;font-size:13px;overflow-wrap:anywhere}.pdf-file-meta small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.pdf-file-card .actions{margin-top:7px;gap:5px}.pdf-file-card button{font-size:11px;padding:6px 9px}
+.pdf-preview-wrap{margin-top:15px;border:1px solid #cbd9e5;border-radius:13px;overflow:hidden;background:#e9eff5}
+.pdf-preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#f8fbfe;border-bottom:1px solid #d5e0e9;font-size:13px}
+#savedPdfFrame{display:block;width:100%;height:680px;border:0;background:#fff}
+@media(max-width:560px){#savedPdfFrame{height:520px}.pdf-preview-head .actions{width:100%}}
+.report-stage{position:fixed;left:-20000px;top:0;width:794px;background:#fff;z-index:-1}
+.report-sheet{width:794px;padding:34px 38px;background:linear-gradient(160deg,#fff,#f7fbff);color:#203449;font-family:"Noto Sans Bengali","Hind Siliguri",sans-serif}
+.report-banner{padding:23px 25px;border-radius:18px;background:linear-gradient(120deg,#18324b,#286795);color:#fff;margin-bottom:18px;position:relative;overflow:hidden}
+.report-banner:after{content:"✦  📚  ✦";position:absolute;right:20px;bottom:-8px;font-size:42px;opacity:.2}
+.report-banner h2{font-size:23px;margin:0 0 6px}.report-banner p{margin:3px 0;font-size:12px;color:#e4edf5}
+.report-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
+.report-kpi{padding:12px;border:1px solid #d9e5ef;border-radius:12px;background:#f4f8fc}.report-kpi b{display:block;font-size:19px;color:#245f8b}.report-kpi span{font-size:10px;color:#627487}
+.report-sheet table{border-collapse:collapse;width:100%;font-size:10px;min-width:0}.report-sheet th,.report-sheet td{border:1px solid #d4dfe8;padding:7px 6px;text-align:left}.report-sheet th{background:#eaf2f8;color:#214866}.report-sheet tbody tr:nth-child(even){background:#f7fafc}
+.report-student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.report-student-card{border:1px solid #d5e2ec;border-radius:12px;padding:11px;background:#fff;break-inside:avoid}
+.report-student-card h3{font-size:13px;margin:0 0 5px;color:#18324b}.report-student-card p{font-size:10px;margin:4px 0;color:#506477}
+.report-student-card table{margin-top:7px;font-size:9px}.report-student-card th,.report-student-card td{padding:4px}
+.report-foot{margin-top:18px;border-top:1px solid #d8e3eb;padding-top:9px;color:#758596;font-size:9px;text-align:center}
+
+@media print{
+ body{background:#fff;color:#111}
+ header,.no-print,footer{display:none!important}
+ main{max-width:none;margin:0;padding:0}
+ .card{box-shadow:none;border:0;padding:0;margin:0 0 18px}
+ .print-title{display:block!important}
+ table{font-size:11px;min-width:0}
+ th,td{padding:6px;border:1px solid #bbb}
+}
+.print-title{display:none}
+
+.image-library{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:12px}
+.image-thumb{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;min-width:0}
+.image-thumb img{width:100%;height:90px;object-fit:contain;background:#f3f5f7;border-radius:5px}
+.image-thumb small{display:block;overflow-wrap:anywhere;font-size:10px;margin-top:4px;color:var(--muted)}
+@media(max-width:560px){.image-library{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* শ্রেণি, বিভাগ ও শাখা নির্বাচন */
+#classScreen,#branchScreen,#groupScreen{max-width:1120px;margin:26px auto;padding:0 14px 40px}
+.portal-head{background:linear-gradient(125deg,#18324b,#285f8f 65%,#4c8d9c);color:#fff;border-radius:20px;padding:28px 24px;margin-bottom:18px;position:relative;overflow:hidden;box-shadow:0 12px 28px #18324b20}.portal-head:after{content:"✦  📘  ✦";position:absolute;right:20px;bottom:-13px;font-size:42px;opacity:.16;letter-spacing:8px}
+.portal-head h1{font-size:25px;margin:0 0 5px}.portal-head p{margin:0;color:#dce8f1;font-size:14px}
+.class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.class-tile{background:linear-gradient(150deg,#fff,#f6faff);border:1px solid #d8e0e7;border-radius:17px;padding:16px 12px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:0 3px 14px rgba(24,50,75,.06);cursor:pointer;color:#243342;transition:.15s}
+.class-tile:hover,.choice-tile:hover{border-color:#7b9fbd;transform:translateY(-2px);box-shadow:0 7px 18px rgba(24,50,75,.10)}
+.class-art{width:58px;height:52px;display:grid;place-items:center;background:#edf4fa;border-radius:15px;color:#285f8f}
+.class-art svg,.nav-art svg,.choice-art svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.class-name{font-size:17px;font-weight:750;color:#18324b}.class-hint{font-size:11px;color:#718092}
+.portal-actions{display:flex;gap:9px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.choice-tile{background:linear-gradient(145deg,#fff,#f8fbff);border:1px solid #d8e0e7;border-radius:17px;padding:20px 16px;display:flex;align-items:center;gap:15px;text-align:left;cursor:pointer;box-shadow:0 3px 14px rgba(24,50,75,.06);color:#243342;transition:.15s;min-height:112px}
+.choice-art{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;flex:none}
+.choice-tile strong{font-size:17px;display:block}.choice-tile small{display:block;color:#718092;margin-top:3px;font-size:12px}
+.branch-green .choice-art{background:#e8f5ed;color:#23794e}.branch-yellow .choice-art{background:#fff6d9;color:#9b7415}
+.group-science .choice-art{background:#e9f2fc;color:#28649a}
+.group-humanities .choice-art{background:#f1ecfb;color:#7050a1}
+.group-business .choice-art{background:#e9f5f2;color:#277b68}
+#workspaceBar{max-width:1120px;margin:18px auto 0;padding:0 14px}
+.workspace-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.workspace-nav button{background:#fff;color:#18324b;border:1px solid #d8e0e7;border-radius:13px;padding:11px 14px;display:flex;align-items:center;gap:11px;text-align:left;box-shadow:0 2px 9px rgba(24,50,75,.05)}
+.workspace-nav button:hover{background:#f8fbfd;border-color:#9db4c8}
+.nav-art{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:#edf4fa;color:#285f8f;flex:none}
+.nav-art svg{width:31px;height:31px}
+.nav-copy strong{display:block;font-size:13px}.nav-copy small{display:block;color:#718092;font-size:11px;font-weight:400;margin-top:2px}
+.workspace-label{font-size:12px;color:#536779;margin:0 0 9px}
+@media(max-width:560px){.class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.choice-grid,.workspace-nav{grid-template-columns:1fr}.portal-head{padding:20px 16px}.portal-head h1{font-size:21px}.choice-tile{min-height:96px;padding:15px}}
+
+
+</style>
+</head>
+<body>
+
+<section id="classScreen">
+ <div class="portal-head"><h1>শ্রেণি নির্বাচন</h1><p>OMR পরীক্ষা ও ফলাফল ব্যবস্থাপনার জন্য প্রথমে শ্রেণি নির্বাচন করুন।</p></div>
+ <div class="card"><h2>আপনার শ্রেণি বেছে নিন</h2><p class="sub">ষষ্ঠ থেকে দশম শ্রেণির মধ্যে আপনার শ্রেণি নির্বাচন করুন।</p><div class="class-grid" id="classGrid"></div></div>
+</section>
+<section id="groupScreen" class="hidden">
+ <div class="portal-head"><h1 id="groupTitle">বিভাগ নির্বাচন</h1><p>নবম ও দশম শ্রেণির জন্য শিক্ষাবিভাগ নির্বাচন করুন।</p></div>
+ <div class="portal-actions"><button class="secondary" id="groupBackToClasses">← শ্রেণি পরিবর্তন</button></div>
+ <div class="card"><h2>শিক্ষাবিভাগ বেছে নিন</h2><p class="sub">আপনার বিভাগের জন্য বিজ্ঞান, মানবিক অথবা ব্যবসায় শিক্ষা নির্বাচন করুন।</p>
+  <div class="choice-grid">
+   <button class="choice-tile group-science" id="scienceGroup"><span class="choice-art"><svg viewBox="0 0 48 48"><path d="M18 7h12M21 7v13L11 37a4 4 0 0 0 3 6h20a4 4 0 0 0 3-6L27 20V7"/><path d="M16 31h16M19 25h10M20 37h8"/></svg></span><span><strong>বিজ্ঞান বিভাগ</strong><small>Science</small></span></button>
+   <button class="choice-tile group-humanities" id="humanitiesGroup"><span class="choice-art"><svg viewBox="0 0 48 48"><path d="M8 12h13a6 6 0 0 1 6 6v24a6 6 0 0 0-6-6H8z"/><path d="M40 12H27v30a6 6 0 0 1 6-6h7z"/><path d="M13 19h9M13 25h9M32 19h4M32 25h4"/></svg></span><span><strong>মানবিক বিভাগ</strong><small>Humanities</small></span></button>
+   <button class="choice-tile group-business" id="businessGroup"><span class="choice-art"><svg viewBox="0 0 48 48"><rect x="7" y="15" width="34" height="25" rx="3"/><path d="M18 15v-5h12v5M7 24h34M20 24v4h8v-4"/></svg></span><span><strong>ব্যবসায় শিক্ষা বিভাগ</strong><small>Business Studies</small></span></button>
+  </div>
+ </div>
+</section>
+<section id="branchScreen" class="hidden">
+ <div class="portal-head"><h1 id="branchTitle">শাখা নির্বাচন</h1><p>এবার আপনার শ্রেণিকক্ষের শাখা বেছে নিন।</p></div>
+ <div class="portal-actions"><button class="secondary" id="backToClasses">← শ্রেণি পরিবর্তন</button><button class="secondary" id="backToGroups">← বিভাগ পরিবর্তন</button></div>
+ <div class="card"><h2>শ্রেণির শাখা</h2><p class="sub">সবুজ অথবা হলুদ শাখা নির্বাচন করুন।</p>
+  <div class="choice-grid">
+   <button class="choice-tile branch-green" id="greenBranch"><span class="choice-art"><svg viewBox="0 0 48 48"><path d="M24 40V23M24 29c-9 0-15-6-15-14 9 0 15 6 15 14ZM24 24c0-9 6-15 15-15 0 9-6 15-15 15Z"/><path d="M13 40h22"/></svg></span><span><strong>সবুজ শাখা</strong><small>Green Section</small></span></button>
+   <button class="choice-tile branch-yellow" id="yellowBranch"><span class="choice-art"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.5 10.5l3.5 3.5M34 34l3.5 3.5M37.5 10.5 34 14M14 34l-3.5 3.5"/></svg></span><span><strong>হলুদ শাখা</strong><small>Yellow Section</small></span></button>
+  </div>
+ </div>
+</section>
+<div id="workspaceBar" class="hidden">
+ <div class="workspace-label" id="workspaceName"></div>
+ <div class="workspace-nav">
+  <button id="backToBranches"><span class="nav-art"><svg viewBox="0 0 48 48"><path d="M8 21 24 8l16 13v19H8z"/><path d="M19 40V27h10v13M17 17h.1M31 17h.1"/></svg></span><span class="nav-copy"><strong>শাখা পরিবর্তন করুন</strong><small>সবুজ / হলুদ শাখা নির্বাচন</small></span></button>
+  <button id="backToClassFromWorkspace"><span class="nav-art"><svg viewBox="0 0 48 48"><path d="M7 18 24 9l17 9-17 9z"/><path d="M14 23v10c6 5 14 5 20 0V23M41 18v13"/></svg></span><span class="nav-copy"><strong>শ্রেণি পরিবর্তন করুন</strong><small>ষষ্ঠ থেকে দশম শ্রেণি নির্বাচন</small></span></button>
+ </div>
+</div>
+
+<header id="appHeader" class="hidden"><div class="head"><h1>OMR পরীক্ষা ফলাফল ব্যবস্থাপনা</h1><p>শিক্ষার্থীর তালিকা সংরক্ষণ, OMR যাচাই এবং সম্মিলিত ফলাফল</p></div></header>
+<main id="appMain" class="hidden">
+<section class="card">
+ <h2>শিক্ষার্থীর নামের তালিকা</h2>
+ <p class="sub">প্রতিটি শিক্ষার্থীর নাম ও Roll লিখে তালিকা সংরক্ষণ করুন। ক্রমিক নম্বর স্বয়ংক্রিয়ভাবে তৈরি হবে।</p>
+ <div class="roster-row" style="font-size:12px;font-weight:700;color:#667788"><span>ক্রম</span><span>শিক্ষার্থীর নাম</span><span>Roll</span><span></span></div><div id="rosterRows" class="roster-rows"></div>
+ <div class="roster-meta"><span id="rosterCount">০ জন শিক্ষার্থী</span><span class="pill">তালিকা আলাদাভাবে সংরক্ষিত থাকবে</span></div>
+ <div class="actions"><button id="addStudent" class="secondary">+ আরেকজন শিক্ষার্থী যোগ করুন</button><button id="saveRoster">নামের তালিকা সংরক্ষণ</button><button class="secondary" id="loadRoster">সংরক্ষিত তালিকা দেখুন</button></div>
+ <div id="rosterStatus" class="status"></div>
+</section>
+
+<section class="card">
+ <h2>পরীক্ষার তথ্য ও উত্তরমালা</h2>
+ <p class="sub">যে পরীক্ষার OMR যাচাই করবেন, তার তথ্য এখানে দিন।</p>
+ <div class="grid">
+  <div class="field"><label for="examTitle">পরীক্ষার নাম</label><input id="examTitle" placeholder="e.g. Physics Chapter 2 Test"></div>
+  <div class="field"><label for="qCount">প্রশ্নসংখ্যা</label><input id="qCount" type="text" inputmode="numeric" placeholder="e.g. 25" value="25"></div>
+  <div class="field"><label for="perMark">প্রতি সঠিক উত্তরের নম্বর</label><input id="perMark" type="text" inputmode="decimal" placeholder="e.g. 1" value="1"></div>
+  <div class="field"><label for="negative">প্রতি ভুল উত্তরের জন্য কর্তন</label><input id="negative" type="text" inputmode="decimal" placeholder="e.g. 0" value="0"></div>
+ </div>
+ <div class="field" style="margin-top:13px"><label for="answerKey">সঠিক উত্তরমালা (কমা দিয়ে আলাদা করুন)</label><textarea id="answerKey" style="min-height:74px" placeholder="e.g. A, B, C, D, A, ..."></textarea></div>
+ <div class="small">উত্তর A/B/C/D অথবা ক/খ/গ/ঘ লিখতে পারবেন। প্রশ্নসংখ্যার সমান উত্তর দিতে হবে।</div>
+ <div class="actions"><button id="saveExam" class="secondary">পরীক্ষার তথ্য সংরক্ষণ</button></div>
+ <div id="examStatus" class="status"></div>
+</section>
+
+<section class="card no-print">
+ <h2>OMR ছবির সংগ্রহ</h2>
+ <p class="sub">একবারে একাধিক শিক্ষার্থীর OMR ছবি যোগ করুন। পরে এখানকার সংগ্রহ থেকেই ছবি বেছে নিতে পারবেন।</p>
+ <div class="field"><label for="batchImages">একসঙ্গে OMR ছবিগুলো যোগ করুন</label><input id="batchImages" type="file" accept="image/*" multiple></div>
+ <div class="actions"><button id="saveImages" class="secondary" disabled>ছবিগুলো সংগ্রহে সংরক্ষণ</button><span id="imageCount" class="pill">০টি ছবি</span></div>
+ <div id="imageLibraryStatus" class="status"></div>
+ <div id="imageLibrary" class="image-library"></div>
+</section>
+
+<section class="card">
+ <h2>শিক্ষার্থী নির্বাচন ও OMR যাচাই</h2>
+ <p class="sub">সংরক্ষিত তালিকা থেকে একজনকে নির্বাচন করে তাঁর OMR শিটের ছবি দিন।</p>
+ <div class="grid">
+  <div class="field"><label for="studentSelect">শিক্ষার্থীর নাম নির্বাচন</label><select id="studentSelect"><option value="">আগে নামের তালিকা সংরক্ষণ করুন</option></select></div>
+  <div class="field"><label for="savedImageSelect">সংরক্ষিত ছবির সংগ্রহ থেকে OMR ছবি বেছে নিন</label><select id="savedImageSelect"><option value="">আগে ছবি সংগ্রহে যোগ করুন</option></select></div>
+ </div>
+ <img id="omrPreview" class="preview" alt="OMR preview">
+ <div class="notice">প্রথম প্রশ্নের A বুদবুদের কেন্দ্র এবং শেষ প্রশ্নের D বুদবুদের কেন্দ্র নির্ধারণ করুন। এই প্রোটোটাইপ সমান দূরত্বের ৪-কলামের সাধারণ OMR গ্রিড ধরে কাজ করে।</div>
+ <div class="calibration">
+  <button class="secondary" id="pickFirst" disabled>প্রথম প্রশ্নের A কেন্দ্র নির্বাচন</button>
+  <button class="secondary" id="pickLast" disabled>শেষ প্রশ্নের D কেন্দ্র নির্বাচন</button>
+ </div>
+ <div id="calStatus" class="status">ছবি আপলোড করলে কেন্দ্র নির্বাচন করা যাবে।</div>
+ <div class="actions"><button id="analyze" disabled>OMR যাচাই করুন</button><button id="saveResult" class="green" disabled>ফলাফল সংরক্ষণ করুন</button></div>
+ <div id="scanStatus" class="status"></div>
+ <div id="scanResult"></div>
+</section>
+
+<section class="card">
+ <h2>সম্মিলিত ফলাফল</h2>
+ <p class="sub">শিক্ষার্থীর তালিকার ক্রম অনুযায়ী সংরক্ষিত ফলাফল দেখানো হবে।</p>
+ <div class="roster-meta"><span id="progress">০ / ০ জনের ফলাফল সংরক্ষিত</span><span class="pill" id="examBadge">পরীক্ষা নির্ধারিত নয়</span></div>
+ <div class="table-wrap"><table><thead><tr><th>ক্রম</th><th>শিক্ষার্থীর নাম</th><th>Roll</th><th>প্রাপ্ত নম্বর</th><th>ভুল</th><th>ফাঁকা</th><th>ভুল প্রশ্নের নম্বর</th></tr></thead><tbody id="resultBody"><tr><td colspan="7" class="small">এখনো কোনো ফলাফল নেই।</td></tr></tbody></table></div>
+ <div class="actions no-print"><button id="pdfSummary" class="secondary" disabled>সম্মিলিত ফলাফল PDF</button><button id="pdfDetails" class="secondary" disabled>বিস্তারিত ফলাফল PDF</button></div>
+</section>
+
+<section class="card" id="pdfArchiveCard">
+ <h2>সংরক্ষিত PDF ও রিপোর্ট</h2>
+ <p class="sub">তৈরি করা PDF-এর একটি কপি এই ওয়েবপেজের ভেতরেই সংরক্ষিত থাকবে। নিচে তালিকা থেকে রিপোর্ট বেছে নিয়ে সরাসরি দেখা বা ডাউনলোড করা যাবে।</p>
+ <div class="actions no-print"><button id="refreshPdfArchive" class="secondary">সংরক্ষিত PDF রিফ্রেশ</button></div>
+ <div id="pdfArchiveList" class="pdf-archive-list"><p class="small">এখনো কোনো PDF সংরক্ষণ করা হয়নি।</p></div>
+ <div id="pdfPreviewWrap" class="pdf-preview-wrap hidden"><div class="pdf-preview-head"><strong id="pdfPreviewTitle">PDF Preview</strong><div class="actions no-print" style="margin:0"><button id="downloadSavedPdf" class="secondary">PDF ডাউনলোড</button><button id="closePdfPreview" class="secondary">বন্ধ করুন</button></div></div><iframe id="savedPdfFrame" title="Saved PDF preview"></iframe></div>
+ <div id="pdfArchiveStatus" class="status"></div>
+</section>
+
+<section class="card no-print">
+ <h2>ব্যাকআপ</h2>
+ <p class="sub">ব্রাউজারের তথ্য মুছে গেলে ফলাফল হারাতে পারে। JSON ব্যাকআপে ফলাফল থাকবে; ছবির সংগ্রহ এই ব্রাউজারে আলাদাভাবে থাকে।</p>
+ <div class="actions"><button id="backup" class="secondary">ব্যাকআপ ডাউনলোড</button><label class="secondary" style="display:inline-flex;align-items:center;border-radius:8px;padding:9px 13px;cursor:pointer;font-size:13px;font-weight:650">ব্যাকআপ ফিরিয়ে আনুন<input id="restore" type="file" accept="application/json" style="display:none"></label></div>
+ <div id="backupStatus" class="status"></div>
+</section>
+</main>
+<footer id="appFooter" class="hidden">তথ্য ও ছবির সংগ্রহ এই ব্রাউজারে সংরক্ষিত হয়। ফলাফলের JSON ব্যাকআপ রাখুন; মূল OMR ছবিগুলো আলাদা করে নিরাপদে রাখুন।</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let STORE='omr_manager_workspace_default';
+let DB_NAME='OMR_Exam_Manager_DB_default';
+let selectedClass='', selectedBranch='', selectedGroup='';
+let data={roster:[],exam:{title:'',qCount:25,perMark:1,negative:0,key:[]},results:{}};
+let image=null, imageURL='', firstPoint=null,lastPoint=null, pickMode='', pending=null, stagedImages=[];
+let canvas=$('omrPreview'), workCanvas=document.createElement('canvas'), workCtx=workCanvas.getContext('2d');
+
+// Convert Bengali and Arabic-Indic digits to English digits in all numeric inputs.
+function toEnglishDigits(value){
+ return String(value??'').replace(/[০-৯٠-٩]/g,ch=>{
+  const code=ch.charCodeAt(0);
+  return code>=0x09E6&&code<=0x09EF?String(code-0x09E6):String(code-0x0660);
+ });
+}
+function bindEnglishNumericInput(id){
+ const el=$(id);if(!el)return;
+ el.addEventListener('input',()=>{
+  const start=el.selectionStart,end=el.selectionEnd,old=el.value;
+  const next=toEnglishDigits(old);
+  if(next!==old){el.value=next;try{el.setSelectionRange(start,end)}catch(e){}}
+ });
+}
+
+function normalizeRoster(){
+ data.roster=(data.roster||[]).map((item,i)=>{
+  if(typeof item==='string')return {name:item,roll:String(i+1)};
+  return {name:String(item.name||''),roll:String(item.roll??i+1)};
+ });
+ if(!data.results||typeof data.results!=='object')data.results={};
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(STORE);
+  if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object')data={...data,...d};}
+ }catch(e){}
+ normalizeRoster();
+}
+function persist(){
+ const snapshot=JSON.stringify(data);
+ try{localStorage.setItem(STORE,snapshot);}catch(e){setStatus('backupStatus','ব্রাউজারের স্টোরেজ পূর্ণ। অনুগ্রহ করে JSON ব্যাকআপ নিন।','err');}
+ try{
+  const req=indexedDB.open(DB_NAME,3);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('saved'))req.result.createObjectStore('saved');if(!req.result.objectStoreNames.contains('images'))req.result.createObjectStore('images',{keyPath:'id'});if(!req.result.objectStoreNames.contains('pdfs'))req.result.createObjectStore('pdfs',{keyPath:'id'});};
+  req.onsuccess=()=>{const db=req.result;try{const tx=db.transaction('saved','readwrite');tx.objectStore('saved').put(snapshot,'main');tx.oncomplete=()=>db.close();tx.onerror=()=>db.close();}catch(e){db.close();}};
+ }catch(e){}
+}
+
+function openImageDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,3);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('saved'))req.result.createObjectStore('saved');if(!req.result.objectStoreNames.contains('images'))req.result.createObjectStore('images',{keyPath:'id'});if(!req.result.objectStoreNames.contains('pdfs'))req.result.createObjectStore('pdfs',{keyPath:'id'});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function getSavedImages(){
+ try{const db=await openImageDB();const list=await new Promise((resolve,reject)=>{const tx=db.transaction('images','readonly');const req=tx.objectStore('images').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});db.close();return list.sort((a,b)=>a.addedAt-b.addedAt)}catch(e){return []}
+}
+async function renderImageLibrary(){
+ const list=await getSavedImages(),available=list.filter(x=>!x.used);
+ $('imageCount').textContent=bn(available.length)+'টি ব্যবহারযোগ্য / '+bn(list.length)+'টি মোট ছবি';
+ const sel=$('savedImageSelect'),current=sel.value;sel.innerHTML='<option value="">ছবি নির্বাচন করুন</option>';
+ const gallery=$('imageLibrary');gallery.innerHTML='';
+ available.forEach((item,i)=>{
+  const op=document.createElement('option');op.value=item.id;op.textContent=(i+1)+'. '+item.name;sel.appendChild(op);
+ });
+ list.forEach((item,i)=>{
+  const card=document.createElement('div');card.className='image-thumb';
+  const im=document.createElement('img');const url=URL.createObjectURL(item.blob);im.src=url;im.onload=()=>URL.revokeObjectURL(url);
+  const cap=document.createElement('small');cap.textContent=item.name+(item.used?' • ব্যবহৃত':' • ব্যবহারযোগ্য');
+  if(item.used){card.style.opacity='.55';}
+  card.append(im,cap);gallery.appendChild(card);
+ });
+ if(available.some(x=>x.id===current))sel.value=current;
+}
+async function markImageUsed(id,student){
+ if(!id)return;
+ const db=await openImageDB();
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('images','readwrite'),store=tx.objectStore('images'),req=store.get(id);
+  req.onsuccess=()=>{if(req.result){req.result.used=true;req.result.usedBy=student;req.result.usedAt=Date.now();store.put(req.result)}};
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ });
+ db.close();
+}
+async function saveImageBatch(){
+ if(!stagedImages.length)return;
+ try{
+  const db=await openImageDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('images','readwrite'),store=tx.objectStore('images');
+   stagedImages.forEach((f,i)=>store.put({id:'img_'+Date.now()+'_'+i+'_'+Math.random().toString(36).slice(2,7),name:f.name,blob:f,addedAt:Date.now()+i}));
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+  db.close();stagedImages=[];$('batchImages').value='';$('saveImages').disabled=true;
+  setStatus('imageLibraryStatus','ছবিগুলো এই ব্রাউজারের ছবির সংগ্রহে সংরক্ষণ করা হয়েছে।','ok');
+  await renderImageLibrary();
+ }catch(e){setStatus('imageLibraryStatus','ছবি সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ পরীক্ষা করুন।','err')}
+}
+async function loadSelectedLibraryImage(){
+ const id=$('savedImageSelect').value;if(!id)return;
+ const list=await getSavedImages(),item=list.find(x=>x.id===id);if(!item)return;
+ const url=URL.createObjectURL(item.blob),img=new Image();
+ img.onload=()=>{if(imageURL)URL.revokeObjectURL(imageURL);image=img;imageURL=url;$('omrPreview').src=url;$('omrPreview').style.display='block';firstPoint=null;lastPoint=null;pending=null;$('scanResult').innerHTML='';$('saveResult').disabled=true;setStatus('calStatus','নির্বাচিত ছবিতে প্রথম প্রশ্নের A এবং শেষ প্রশ্নের D কেন্দ্র নির্ধারণ করুন।');updateControls();};
+ img.onerror=()=>{URL.revokeObjectURL(url);setStatus('calStatus','ছবিটি খোলা যায়নি।','err')};img.src=url;
+}
+function norm(s){return String(s||'').trim().toUpperCase().replace(/[কখগঘ]/g,c=>({'ক':'A','খ':'B','গ':'C','ঘ':'D'}[c]));}
+function bn(n){return Number(n).toLocaleString('bn-BD');}
+function setStatus(id,msg,type=''){const el=$(id);if(el){el.textContent=msg;el.className='status '+type;}}
+function addRosterRow(value='',roll=''){
+ const wrap=$('rosterRows');const row=document.createElement('div');row.className='roster-row';
+ const index=document.createElement('div');index.className='roster-index';
+ const input=document.createElement('input');input.type='text';input.placeholder='Student name';input.value=value;input.className='student-name';input.setAttribute('aria-label','শিক্ষার্থীর নাম');
+ const rollInput=document.createElement('input');rollInput.type='text';rollInput.placeholder='Roll number';rollInput.value=roll;rollInput.className='student-roll';rollInput.setAttribute('aria-label','শিক্ষার্থীর Roll');
+ const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='বাদ দিন';remove.onclick=()=>{row.remove();renumberRosterRows();autosaveRosterDraft()};
+ row.append(index,input,rollInput,remove);wrap.appendChild(row);renumberRosterRows();
+ [input,rollInput].forEach(el=>el.addEventListener('input',()=>{
+  if(el===rollInput)el.value=toEnglishDigits(el.value);
+  updateRosterCount();autosaveRosterDraft();
+ }));
+}
+function renumberRosterRows(){
+ [...$('rosterRows').children].forEach((row,i)=>row.querySelector('.roster-index').textContent=bn(i+1));
+ updateRosterCount();
+}
+function updateRosterCount(){
+ const count=[...document.querySelectorAll('.student-name')].filter(x=>x.value.trim()).length;
+ $('rosterCount').textContent=bn(count)+' জন শিক্ষার্থী';
+}
+let rosterDraftTimer=null;
+function autosaveRosterDraft(){
+ clearTimeout(rosterDraftTimer);
+ rosterDraftTimer=setTimeout(()=>{
+  const draft=[...$('rosterRows').children].map(row=>({name:row.querySelector('.student-name').value,roll:row.querySelector('.student-roll').value}));
+  try{localStorage.setItem(STORE+'_draft',JSON.stringify(draft));}catch(e){}
+ },250);
+}
+function renderRoster(){
+ $('rosterRows').innerHTML='';
+ (data.roster.length?data.roster:[{name:'',roll:''}]).forEach(item=>addRosterRow(item.name,item.roll));
+ const sel=$('studentSelect'),old=sel.value;sel.innerHTML='<option value="">শিক্ষার্থী নির্বাচন করুন</option>';
+ data.roster.forEach((item,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=item.name+' (Roll: '+item.roll+')';sel.appendChild(o)});
+ if(old!==''&&Number(old)<data.roster.length)sel.value=old;
+}
+function renderExam(){
+ $('examTitle').value=data.exam.title||'';$('qCount').value=data.exam.qCount||25;$('perMark').value=data.exam.perMark??1;$('negative').value=data.exam.negative??0;
+ $('answerKey').value=(data.exam.key||[]).join(', ');$('examBadge').textContent=data.exam.title||'পরীক্ষা নির্ধারিত নয়';
+}
+function renderResults(){
+ const body=$('resultBody');body.innerHTML='';let count=0;
+ data.roster.forEach((student,i)=>{const r=data.results[i];if(r)count++;const tr=document.createElement('tr');
+ const vals=[bn(i+1),student.name,student.roll,r?bn(r.score):'—',r?bn(r.wrong):'—',r?bn(r.blank):'—',r?(r.wrongQs.length?r.wrongQs.join(', '):'নেই'):'—'];
+ vals.forEach((v,j)=>{const td=document.createElement('td');td.textContent=v;if(j===3)td.className='score';tr.appendChild(td)});body.appendChild(tr);
+ });
+ if(!data.roster.length)body.innerHTML='<tr><td colspan="7" class="small">আগে শিক্ষার্থীর তালিকা সংরক্ষণ করুন।</td></tr>';
+ $('progress').textContent=bn(count)+' / '+bn(data.roster.length)+' জনের ফলাফল সংরক্ষিত';
+ const complete=data.roster.length>0&&count===data.roster.length;
+ $('pdfSummary').disabled=!complete;$('pdfDetails').disabled=!complete;
+}
+function saveRoster(){
+ const entries=[...$('rosterRows').children].map(row=>({name:row.querySelector('.student-name').value.trim(),roll:row.querySelector('.student-roll').value.trim()})).filter(x=>x.name);
+ const unique=[];entries.forEach(item=>{if(!unique.some(x=>x.name.toLocaleLowerCase()===item.name.toLocaleLowerCase()))unique.push(item)});
+ if(!unique.length){setStatus('rosterStatus','অন্তত একজন শিক্ষার্থীর নাম লিখুন।','err');return}
+ const old=data.roster.slice();const nextResults={};
+ unique.forEach((student,i)=>{const oldIndex=old.findIndex(x=>x.name.toLocaleLowerCase()===student.name.toLocaleLowerCase());if(oldIndex>=0&&data.results[oldIndex])nextResults[i]=data.results[oldIndex]});
+ data.roster=unique;data.results=nextResults;persist();renderRoster();renderResults();
+ setStatus('rosterStatus',bn(unique.length)+' জনের নাম ও Roll সংরক্ষণ করা হয়েছে।','ok');
+}
+function saveExam(){
+ const q=Number(toEnglishDigits($('qCount').value)),per=Number(toEnglishDigits($('perMark').value)),neg=Number(toEnglishDigits($('negative').value));
+ const key=$('answerKey').value.split(/[\s,;]+/).map(norm).filter(Boolean);
+ if(!Number.isInteger(q)||q<1||q>200){setStatus('examStatus','প্রশ্নসংখ্যা ১ থেকে ২০০-এর মধ্যে দিন।','err');return}
+ if(key.length!==q||key.some(x=>!['A','B','C','D'].includes(x))){setStatus('examStatus','উত্তরমালায় ঠিক '+q+'টি A/B/C/D উত্তর দিন।','err');return}
+ if(per<0||neg<0||!Number.isFinite(per)||!Number.isFinite(neg)){setStatus('examStatus','নম্বরের মান সঠিকভাবে দিন।','err');return}
+ const title=$('examTitle').value.trim();
+ if(data.exam.title!==title||JSON.stringify(data.exam.key)!==JSON.stringify(key)||data.exam.qCount!==q){data.results={};}
+ data.exam={title,qCount:q,perMark:per,negative:neg,key};persist();renderResults();renderExam();
+ setStatus('examStatus','পরীক্ষার তথ্য সংরক্ষিত হয়েছে। পরিবর্তিত উত্তরমালা/প্রশ্নসংখ্যার কারণে আগের ফলাফল রিসেট হয়েছে।','ok');
+}
+function updateControls(){const ready=!!image;$('pickFirst').disabled=!ready;$('pickLast').disabled=!ready;$('analyze').disabled=!(ready&&firstPoint&&lastPoint&&data.exam.key.length===data.exam.qCount&&data.exam.qCount>0);}
+$('batchImages').addEventListener('change',e=>{
+ stagedImages=[...e.target.files].filter(f=>f.type.startsWith('image/'));
+ $('saveImages').disabled=!stagedImages.length;
+ setStatus('imageLibraryStatus',stagedImages.length?bn(stagedImages.length)+'টি ছবি সংরক্ষণের জন্য প্রস্তুত।':'কোনো ছবি নির্বাচন করা হয়নি।');
+});
+$('saveImages').onclick=saveImageBatch;
+$('savedImageSelect').addEventListener('change',loadSelectedLibraryImage);
+function pointFromClick(ev){
+ const r=$('omrPreview').getBoundingClientRect();const x=(ev.clientX-r.left)/r.width*image.naturalWidth;const y=(ev.clientY-r.top)/r.height*image.naturalHeight;return{x,y};
+}
+$('omrPreview').addEventListener('click',ev=>{
+ if(!pickMode||!image)return;const p=pointFromClick(ev);
+ if(pickMode==='first'){firstPoint=p;setStatus('calStatus','প্রথম প্রশ্নের A কেন্দ্র নির্ধারিত হয়েছে। এবার শেষ প্রশ্নের D কেন্দ্র নির্বাচন করুন।','ok')}
+ else{lastPoint=p;setStatus('calStatus','দুই প্রান্তের কেন্দ্র নির্ধারিত হয়েছে। এখন OMR যাচাই করুন।','ok')}
+ pickMode='';updateControls();
+});
+$('pickFirst').onclick=()=>{pickMode='first';setStatus('calStatus','ছবিতে প্রথম প্রশ্নের A বুদবুদের ঠিক মাঝখানে চাপ দিন।')};
+$('pickLast').onclick=()=>{pickMode='last';setStatus('calStatus','ছবিতে শেষ প্রশ্নের D বুদবুদের ঠিক মাঝখানে চাপ দিন।')};
+
+function sampleDarkness(cx,cy,rx,ry){
+ const x0=Math.max(0,Math.floor(cx-rx)),y0=Math.max(0,Math.floor(cy-ry));
+ const x1=Math.min(workCanvas.width,Math.ceil(cx+rx)),y1=Math.min(workCanvas.height,Math.ceil(cy+ry));
+ if(x1<=x0||y1<=y0)return 0;
+ const d=workCtx.getImageData(x0,y0,x1-x0,y1-y0).data;let sum=0,n=0;
+ for(let y=0;y<y1-y0;y++)for(let x=0;x<x1-x0;x++){
+  const dx=(x+x0-cx)/rx,dy=(y+y0-cy)/ry;if(dx*dx+dy*dy>.62)continue;
+  const k=(y*(x1-x0)+x)*4;sum+=(255-(.299*d[k]+.587*d[k+1]+.114*d[k+2]));n++;
+ }
+ return n?sum/n:0;
+}
+function scan(){
+ if(!image||!firstPoint||!lastPoint)return;
+ const q=data.exam.qCount,w=image.naturalWidth,h=image.naturalHeight;
+ workCanvas.width=w;workCanvas.height=h;workCtx.drawImage(image,0,0);
+ const dx=(lastPoint.x-firstPoint.x)/3,dy=(lastPoint.y-firstPoint.y)/(q-1||1);
+ const stepX=dx,stepY=dy;
+ const rx=Math.max(3,Math.abs(stepX)*.27),ry=Math.max(3,Math.abs(stepY)*.27);
+ const answers=[],ambiguous=[];
+ for(let i=0;i<q;i++){
+  const vals=[];
+  for(let c=0;c<4;c++)vals.push(sampleDarkness(firstPoint.x+stepX*c,firstPoint.y+stepY*i,rx,ry));
+  // প্রতিটি বৃত্তে আগে থেকেই ছাপা অক্ষর/বর্ডারের কালিও থাকে। তাই স্থির কম threshold নয়,
+  // একই প্রশ্নের চারটি অপশনের আপেক্ষিক darkness দেখে পেন্সিল/কলমের অতিরিক্ত ভরাট শনাক্ত করা হয়।
+  const ordered=[...vals].sort((a,b)=>a-b);
+  const baseline=(ordered[1]+ordered[2])/2;
+  const candidates=vals.map((v,j)=>({v,j,delta:v-baseline})).filter(item=>item.delta>=18);
+  if(candidates.length===0){
+   answers.push('');
+  }else if(candidates.length!==1 || candidates[0].delta<35){
+   // একাধিক ভরাট অথবা আংশিক/অস্পষ্ট ভরাট: শুধু এই প্রশ্নটি বাতিল।
+   answers.push('');ambiguous.push(i+1);
+  }else{
+   answers.push('ABCD'[candidates[0].j]);
+  }
+ }
+ let correct=0,wrong=0,blank=0;const wrongQs=[];
+ answers.forEach((a,i)=>{
+  if(ambiguous.includes(i+1)){wrong++;wrongQs.push(i+1)}
+  else if(!a)blank++;
+  else if(a===data.exam.key[i])correct++;
+  else{wrong++;wrongQs.push(i+1)}
+ });
+ // একাধিক বৃত্ত ভরাট বা আংশিক ভরাট হলে শুধু ওই প্রশ্নটি ভুল হিসেবে গণ্য হবে এবং ওই প্রশ্নের negative mark কাটা হবে।
+ const penaltyEnabled=Number(data.exam.negative)>0;
+ const score=correct*data.exam.perMark-(penaltyEnabled?wrong*data.exam.negative:0);
+ pending={studentIndex:Number($('studentSelect').value),answers,correct,wrong,blank,wrongQs,score:Number(score.toFixed(2)),ambiguous};
+ let rows=answers.map((a,i)=>`<tr><td>${i+1}</td><td>${data.exam.key[i]}</td><td>${ambiguous.includes(i+1)?'বাতিল':a||'ফাঁকা'}</td><td>${ambiguous.includes(i+1)?(penaltyEnabled?'বাতিল — নেগেটিভ মার্ক কর্তন':'বাতিল — ০ নম্বর'):!a?'ফাঁকা — ০ নম্বর':a===data.exam.key[i]?'সঠিক':(penaltyEnabled?'ভুল — নেগেটিভ মার্ক কর্তন':'ভুল — ০ নম্বর')}</td></tr>`).join('');
+ $('scanResult').innerHTML=`<div class="notice">সঠিক: ${bn(correct)} · ভুল/বাতিল: ${bn(wrong)} · ফাঁকা: ${bn(blank)} (প্রতিটিতে ০ নম্বর, কোনো কর্তন নেই) · প্রাপ্ত নম্বর: <b>${bn(pending.score)}</b>${ambiguous.length?'<br>বাতিল উত্তর: প্রশ্ন '+ambiguous.join(', ')+(penaltyEnabled?' — শুধু ভুল/বাতিল প্রশ্নের জন্য নির্ধারিত নেগেটিভ মার্ক কাটা হয়েছে।':' — নেগেটিভ মার্কিং সেট করা নেই, তাই কোনো নম্বর কাটা হয়নি।'):''}</div><div class="table-wrap"><table><thead><tr><th>প্রশ্ন</th><th>সঠিক উত্তর</th><th>পঠিত উত্তর</th><th>অবস্থা</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ $('saveResult').disabled=false;setStatus('scanStatus','যাচাই সম্পন্ন। ফলাফল দেখে নিশ্চিত হয়ে সংরক্ষণ করুন।','ok');
+}
+$('analyze').onclick=()=>{
+ if(!$('studentSelect').value){setStatus('scanStatus','আগে একজন শিক্ষার্থী নির্বাচন করুন।','err');return}
+ if(data.exam.key.length!==data.exam.qCount){setStatus('scanStatus','আগে পরীক্ষার তথ্য ও উত্তরমালা সংরক্ষণ করুন।','err');return}
+ scan();
+};
+$('saveResult').onclick=async()=>{
+ if(!pending)return;const idx=pending.studentIndex;if(!Number.isInteger(idx)||!data.roster[idx]){setStatus('scanStatus','শিক্ষার্থী নির্বাচন সঠিক নয়।','err');return}
+ const imageId=$('savedImageSelect').value;
+ if(!imageId){setStatus('scanStatus','সংরক্ষিত ছবির সংগ্রহ থেকে একটি OMR ছবি নির্বাচন করুন।','err');return}
+ try{
+  await markImageUsed(imageId,data.roster[idx].name+' (Roll: '+data.roster[idx].roll+')');
+  data.results[idx]={...pending,student:data.roster[idx].name,roll:data.roster[idx].roll,imageId,savedAt:new Date().toISOString()};
+  persist();renderResults();setStatus('scanStatus',data.roster[idx].name+'-এর ফলাফল সংরক্ষিত হয়েছে। ব্যবহৃত ছবিটি এখন আর পরবর্তী শিক্ষার্থীর জন্য নির্বাচন করা যাবে না।','ok');
+  $('saveResult').disabled=true;$('savedImageSelect').value='';pending=null;image=null;firstPoint=null;lastPoint=null;
+  if(imageURL){URL.revokeObjectURL(imageURL);imageURL='';}
+  $('omrPreview').removeAttribute('src');$('omrPreview').style.display='none';$('scanResult').innerHTML='';
+  setStatus('calStatus','পরবর্তী শিক্ষার্থীর জন্য নতুন ছবি নির্বাচন করুন।');
+  await renderImageLibrary();updateControls();
+ }catch(e){setStatus('scanStatus','ছবির ব্যবহার-অবস্থা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।','err')}
+};
+$('studentSelect').addEventListener('change',()=>{pending=null;$('scanResult').innerHTML='';$('saveResult').disabled=true;setStatus('scanStatus','নির্বাচিত শিক্ষার্থীর OMR ছবি দিন।')});
+function reportHtml(details){
+ const completed=data.roster.filter((student,i)=>data.results[i]);
+ const total=completed.length,avg=total?completed.reduce((sum,st)=>sum+Number(data.results[data.roster.indexOf(st)].score||0),0)/total:0;
+ const classLabel=getClassLabel(selectedClass)+(selectedGroup?' / '+selectedGroup:'')+(selectedBranch?' / '+selectedBranch:'');
+ const summaryRows=data.roster.map((student,i)=>{
+  const r=data.results[i];if(!r)return '';
+  return `<tr><td>${i+1}</td><td>${esc(student.name)}</td><td>${esc(student.roll)}</td><td><b>${r.score}</b></td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.blank}</td><td>${r.wrongQs.length?r.wrongQs.join(', '):'—'}</td></tr>`;
+ }).join('');
+ const detailCards=data.roster.map((student,i)=>{
+  const r=data.results[i];if(!r)return '';
+  return `<article class="report-student-card"><h3>${i+1}. ${esc(student.name)} <span style="float:right">Roll: ${esc(student.roll)}</span></h3><p>প্রাপ্ত নম্বর: <b>${r.score}</b>　সঠিক: ${r.correct}　ভুল: ${r.wrong}　ফাঁকা: ${r.blank}</p><p>ভুল প্রশ্ন: ${r.wrongQs.length?r.wrongQs.join(', '):'নেই'}</p><table><thead><tr><th>প্রশ্ন</th><th>সঠিক উত্তর</th><th>পঠিত উত্তর</th><th>অবস্থা</th></tr></thead><tbody>${r.answers.map((a,j)=>{const invalid=(r.ambiguous||[]).includes(j+1);return `<tr><td>${j+1}</td><td>${data.exam.key[j]||'—'}</td><td>${invalid?'বাতিল':a||'ফাঁকা'}</td><td>${invalid?(Number(data.exam.negative)>0?'বাতিল — নেগেটিভ মার্ক কর্তন':'বাতিল — ০ নম্বর'):!a?'ফাঁকা — ০ নম্বর':a===data.exam.key[j]?'সঠিক':(Number(data.exam.negative)>0?'ভুল — নেগেটিভ মার্ক কর্তন':'ভুল — ০ নম্বর')}</td></tr>`}).join('')}</tbody></table></article>`;
+ }).join('');
+ const report=document.createElement('div');report.className='report-stage';
+ report.innerHTML=`<div class="report-sheet"><div class="report-banner"><h2>${esc(data.exam.title||'পরীক্ষার ফলাফল')}</h2><p>OMR Examination Result Report</p><p>${esc(classLabel)}　•　${details?'বিস্তারিত ফলাফল':'সম্মিলিত ফলাফল'}</p><p>প্রস্তুতের তারিখ: ${new Date().toLocaleDateString('bn-BD')}</p></div><div class="report-kpis"><div class="report-kpi"><b>${bn(total)}</b><span>ফলাফল সংরক্ষিত</span></div><div class="report-kpi"><b>${bn(data.roster.length)}</b><span>মোট শিক্ষার্থী</span></div><div class="report-kpi"><b>${bn(avg.toFixed(2))}</b><span>গড় নম্বর</span></div></div>${details?`<h3 style="color:#214866;font-size:15px">শিক্ষার্থীভিত্তিক বিস্তারিত</h3><div class="report-student-grid">${detailCards}</div>`:`<h3 style="color:#214866;font-size:15px">সম্মিলিত ফলাফল</h3><table><thead><tr><th>ক্রম</th><th>শিক্ষার্থীর নাম</th><th>Roll</th><th>প্রাপ্ত নম্বর</th><th>সঠিক</th><th>ভুল</th><th>ফাঁকা</th><th>ভুল প্রশ্ন</th></tr></thead><tbody>${summaryRows}</tbody></table>`}<div class="report-foot">OMR পরীক্ষা ফলাফল ব্যবস্থাপনা • সংরক্ষিত রিপোর্টের কপি</div></div>`;
+ return report;
+}
+async function savePdfBlob(blob,details){
+ const db=await openImageDB();
+ const record={id:'pdf_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),name:(data.exam.title||'Exam Result')+(details?' - Detailed':' - Summary')+'.pdf',type:details?'বিস্তারিত ফলাফল':'সম্মিলিত ফলাফল',blob,createdAt:Date.now(),className:selectedClass,group:selectedGroup,branch:selectedBranch};
+ await new Promise((resolve,reject)=>{const tx=db.transaction('pdfs','readwrite');tx.objectStore('pdfs').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+ db.close();return record;
+}
+async function getSavedPdfs(){
+ const db=await openImageDB();
+ const list=await new Promise((resolve,reject)=>{const tx=db.transaction('pdfs','readonly');const req=tx.objectStore('pdfs').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+ db.close();return list.sort((a,b)=>b.createdAt-a.createdAt);
+}
+let activePdfUrl='';
+async function showPdfPreview(record){
+ if(activePdfUrl)URL.revokeObjectURL(activePdfUrl);
+ activePdfUrl=URL.createObjectURL(record.blob);
+ $('savedPdfFrame').src=activePdfUrl;$('pdfPreviewTitle').textContent=record.name;
+ $('pdfPreviewWrap').classList.remove('hidden');
+ $('downloadSavedPdf').onclick=()=>{const a=document.createElement('a');a.href=activePdfUrl;a.download=record.name;a.click()};
+ $('pdfPreviewWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function renderPdfArchive(){
+ try{
+  const list=await getSavedPdfs(),root=$('pdfArchiveList');root.innerHTML='';
+  if(!list.length){root.innerHTML='<p class="small">এখনো কোনো PDF সংরক্ষণ করা হয়নি।</p>';return}
+  list.forEach(record=>{
+   const card=document.createElement('div');card.className='pdf-file-card';
+   const icon=document.createElement('div');icon.className='pdf-file-icon';icon.textContent='PDF';
+   const meta=document.createElement('div');meta.className='pdf-file-meta';
+   const name=document.createElement('strong');name.textContent=record.name;
+   const date=document.createElement('small');date.textContent=record.type+' • '+new Date(record.createdAt).toLocaleString('bn-BD');
+   const actions=document.createElement('div');actions.className='actions no-print';
+   const view=document.createElement('button');view.textContent='দেখুন';view.onclick=()=>showPdfPreview(record);
+   const download=document.createElement('button');download.className='secondary';download.textContent='ডাউনলোড';download.onclick=()=>{const u=URL.createObjectURL(record.blob),a=document.createElement('a');a.href=u;a.download=record.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+   actions.append(view,download);meta.append(name,date,actions);card.append(icon,meta);root.appendChild(card);
+  });
+ }catch(e){setStatus('pdfArchiveStatus','সংরক্ষিত PDF তালিকা খোলা যায়নি।','err')}
+}
+async function printDoc(details){
+ if(!window.html2pdf){setStatus('pdfArchiveStatus','PDF তৈরির লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দিয়ে পেজটি রিফ্রেশ করুন।','err');return}
+ const stage=reportHtml(details);document.body.appendChild(stage);
+ setStatus('pdfArchiveStatus','PDF তৈরি ও ওয়েবপেজে সংরক্ষণ করা হচ্ছে…');
+ try{
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const opt={margin:[8,8,8,8],filename:'result.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}};
+  const blob=await html2pdf().set(opt).from(stage.querySelector('.report-sheet')).outputPdf('blob');
+  const record=await savePdfBlob(blob,details);stage.remove();
+  await renderPdfArchive();await showPdfPreview(record);
+  setStatus('pdfArchiveStatus','PDF তৈরি হয়েছে এবং এই ওয়েবপেজের ভেতরে একটি কপি সংরক্ষণ করা হয়েছে।','ok');
+ }catch(e){stage.remove();setStatus('pdfArchiveStatus','PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।','err')}
+}
+$('pdfSummary').onclick=()=>printDoc(false);$('pdfDetails').onclick=()=>printDoc(true);
+$('refreshPdfArchive').onclick=renderPdfArchive;
+$('closePdfPreview').onclick=()=>{$('pdfPreviewWrap').classList.add('hidden');$('savedPdfFrame').removeAttribute('src');if(activePdfUrl){URL.revokeObjectURL(activePdfUrl);activePdfUrl=''}};
+$('backup').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='omr-result-backup.json';a.click();URL.revokeObjectURL(a.href);setStatus('backupStatus','ব্যাকআপ ফাইল তৈরি হয়েছে।','ok')};
+$('restore').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.roster)||!d.exam||!d.results)throw Error();data=d;normalizeRoster();persist();renderRoster();renderExam();renderResults();setStatus('backupStatus','ব্যাকআপ ফিরিয়ে আনা হয়েছে।','ok')}catch(err){setStatus('backupStatus','ব্যাকআপ ফাইলটি সঠিক নয়।','err')}};reader.readAsText(f)};
+$('saveRoster').onclick=saveRoster;
+$('loadRoster').onclick=()=>{renderRoster();setStatus('rosterStatus','সংরক্ষিত তালিকা দেখানো হয়েছে।','ok')};
+$('saveExam').onclick=saveExam;
+$('addStudent').onclick=()=>addRosterRow('');
+
+const classItems=[
+ ['Six','books','মাধ্যমিক স্তর'],['Seven','ruler','মাধ্যমিক স্তর'],
+ ['Eight','calculator','মাধ্যমিক স্তর'],['Nine','microscope','মাধ্যমিক স্তর'],['Ten','cap','মাধ্যমিক স্তর']
+];
+const classNames={Six:'ষষ্ঠ শ্রেণি',Seven:'সপ্তম শ্রেণি',Eight:'অষ্টম শ্রেণি',Nine:'নবম শ্রেণি',Ten:'দশম শ্রেণি'};
+function getClassLabel(name){return classNames[name]||('Class '+name);}
+const art={
+ blocks:'<svg viewBox="0 0 48 48"><rect x="7" y="22" width="15" height="17" rx="2"/><rect x="25" y="13" width="16" height="26" rx="2"/><path d="M12 22v-5h5v5M30 13V8h6v5M7 30h15M25 25h16"/></svg>',
+ teddy:'<svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="13"/><circle cx="12" cy="12" r="6"/><circle cx="36" cy="12" r="6"/><circle cx="20" cy="23" r="1"/><circle cx="28" cy="23" r="1"/><path d="M21 30q3 3 6 0M24 26v2"/></svg>',
+ abc:'<svg viewBox="0 0 48 48"><path d="M7 11h14a6 6 0 0 1 6 6v25a6 6 0 0 0-6-6H7zM41 11H27v31a6 6 0 0 1 6-6h8z"/><path d="M13 20h8M13 26h8M32 20h4M32 26h4"/></svg>',
+ book:'<svg viewBox="0 0 48 48"><path d="M6 12h14a6 6 0 0 1 6 6v24a6 6 0 0 0-6-6H6zM42 12H26v30a6 6 0 0 1 6-6h10z"/><path d="M11 20h9M11 26h9M31 20h6M31 26h6"/></svg>',
+ pencil:'<svg viewBox="0 0 48 48"><path d="m10 34 22-22 7 7-22 22-9 2zM28 16l7 7M10 34l7 7M7 42l8-2"/></svg>',
+ bag:'<svg viewBox="0 0 48 48"><path d="M12 17h24l4 25H8zM18 17v-5a6 6 0 0 1 12 0v5M18 25v5M30 25v5M18 35h12"/></svg>',
+ books:'<svg viewBox="0 0 48 48"><path d="M8 10h10v29H8zM20 7h10v32H20zM32 13h9v26h-9zM8 17h10M20 15h10M32 21h9"/></svg>',
+ ruler:'<svg viewBox="0 0 48 48"><path d="m8 33 25-25 8 8-25 25zM27 14l4 4M22 19l3 3M17 24l4 4M12 29l4 4"/></svg>',
+ calculator:'<svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="4"/><rect x="15" y="11" width="18" height="7" rx="1"/><path d="M16 25h3M24 25h3M32 25h1M16 32h3M24 32h3M32 32h1"/></svg>',
+ microscope:'<svg viewBox="0 0 48 48"><path d="m17 8 9 9-5 5-9-9zM22 20l-5 9M25 17l5-5M30 12l5-5M18 29a12 12 0 0 0 22 5M11 41h31M25 29h9M30 25v7"/></svg>',
+ cap:'<svg viewBox="0 0 48 48"><path d="m5 19 19-10 19 10-19 10zM13 24v10c7 6 15 6 22 0V24M43 19v13"/></svg>'
+};
+function renderClassTiles(){
+ const grid=$('classGrid');grid.innerHTML='';
+ classItems.forEach(([name,icon,hint])=>{
+  const b=document.createElement('button');b.className='class-tile';
+  b.innerHTML=`<span class="class-art">${art[icon]}</span><span class="class-name">${getClassLabel(name)}</span><span class="class-hint">${hint}</span>`;
+  b.addEventListener('click',()=>chooseClass(name));grid.appendChild(b);
+ });
+}
+function showOnly(screen){
+ ['classScreen','groupScreen','branchScreen'].forEach(id=>$(id).classList.toggle('hidden',id!==screen));
+ $('workspaceBar').classList.add('hidden');
+ $('appHeader').classList.add('hidden');$('appMain').classList.add('hidden');$('appFooter').classList.add('hidden');
+}
+function chooseClass(name){
+ selectedClass=name;selectedGroup='';
+ if(name==='Nine'||name==='Ten'){
+  $('groupTitle').textContent='Class '+name+' — বিভাগ নির্বাচন';
+  showOnly('groupScreen');
+ }else{
+  showBranchScreen();
+ }
+}
+function showBranchScreen(){
+ const label=getClassLabel(selectedClass);
+ const groupLabel=selectedGroup?(' • '+selectedGroup):'';
+ $('branchTitle').textContent=label+groupLabel+' — শাখা নির্বাচন';
+ $('backToGroups').classList.toggle('hidden',!(selectedClass==='Nine'||selectedClass==='Ten'));
+ showOnly('branchScreen');
+}
+function showClassScreen(){selectedClass='';selectedGroup='';showOnly('classScreen');}
+async function enterWorkspace(branch=''){
+ selectedBranch=branch||'';
+ const safeClass=selectedClass.toLowerCase(),safeBranch=!branch?'none':(branch==='সবুজ শাখা'?'green':'yellow');
+ const safeGroup=selectedGroup?({'বিজ্ঞান':'science','মানবিক':'humanities','ব্যবসায় শিক্ষা':'business'}[selectedGroup]||'none'):'general';
+ STORE='omr_manager_workspace_'+safeClass+'_'+safeGroup+'_'+safeBranch;
+ DB_NAME='OMR_Exam_Manager_DB_'+safeClass+'_'+safeGroup+'_'+safeBranch;
+ data={roster:[],exam:{title:'',qCount:25,perMark:1,negative:0,key:[]},results:{}};
+ image=null;pending=null;firstPoint=null;lastPoint=null;
+ if(imageURL){URL.revokeObjectURL(imageURL);imageURL='';}
+ $('omrPreview').removeAttribute('src');$('omrPreview').style.display='none';
+ $('scanResult').innerHTML='';$('savedImageSelect').innerHTML='<option value="">ছবি নির্বাচন করুন</option>';
+ const classLabel=getClassLabel(selectedClass);
+ $('workspaceName').textContent=classLabel+(selectedGroup?' / '+selectedGroup+' বিভাগ':'')+(selectedBranch?' / '+selectedBranch:'');
+ if(selectedClass==='Nine'||selectedClass==='Ten'){$('backToBranches').querySelector('strong').textContent='বিভাগ পরিবর্তন করুন';$('backToBranches').querySelector('small').textContent='বিজ্ঞান / মানবিক / ব্যবসায় শিক্ষা';}else{$('backToBranches').querySelector('strong').textContent='শাখা পরিবর্তন করুন';$('backToBranches').querySelector('small').textContent='সবুজ / হলুদ শাখা নির্বাচন';}
+ $('classScreen').classList.add('hidden');$('groupScreen').classList.add('hidden');$('branchScreen').classList.add('hidden');
+ $('workspaceBar').classList.remove('hidden');$('appHeader').classList.remove('hidden');
+ $('appMain').classList.remove('hidden');$('appFooter').classList.remove('hidden');
+ load();
+ try{
+  const req=indexedDB.open(DB_NAME,3);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('saved'))req.result.createObjectStore('saved');if(!req.result.objectStoreNames.contains('images'))req.result.createObjectStore('images',{keyPath:'id'});if(!req.result.objectStoreNames.contains('pdfs'))req.result.createObjectStore('pdfs',{keyPath:'id'});};
+  req.onsuccess=()=>{const db=req.result;try{const tx=db.transaction('saved','readonly');const get=tx.objectStore('saved').get('main');get.onsuccess=()=>{if(get.result){try{const saved=JSON.parse(get.result);if(!localStorage.getItem(STORE)){data=saved;normalizeRoster();localStorage.setItem(STORE,JSON.stringify(data));}}catch(e){}}db.close();renderRoster();renderExam();renderResults();};get.onerror=()=>db.close();}catch(e){db.close();}};
+ }catch(e){}
+ try{const draft=JSON.parse(localStorage.getItem(STORE+'_draft')||'null');if(Array.isArray(draft)&&draft.length&&!data.roster.length){$('rosterRows').innerHTML='';draft.forEach(x=>addRosterRow(x.name||'',x.roll||''));}}catch(e){}
+ renderRoster();renderExam();renderResults();renderImageLibrary();renderPdfArchive();updateControls();
+}
+$('groupBackToClasses').onclick=showClassScreen;
+$('backToClasses').onclick=showClassScreen;
+$('backToGroups').onclick=()=>{if(selectedClass==='Nine'||selectedClass==='Ten')showOnly('groupScreen');};
+$('scienceGroup').onclick=()=>{selectedGroup='বিজ্ঞান';enterWorkspace();};
+$('humanitiesGroup').onclick=()=>{selectedGroup='মানবিক';enterWorkspace();};
+$('businessGroup').onclick=()=>{selectedGroup='ব্যবসায় শিক্ষা';enterWorkspace();};
+$('greenBranch').onclick=()=>enterWorkspace('সবুজ শাখা');
+$('yellowBranch').onclick=()=>enterWorkspace('হলুদ শাখা');
+$('backToBranches').onclick=()=>{try{persist()}catch(e){};if(imageURL){URL.revokeObjectURL(imageURL);imageURL='';}image=null;pending=null;if(selectedClass==='Nine'||selectedClass==='Ten'){showOnly('groupScreen');}else{showBranchScreen();}};
+$('backToClassFromWorkspace').onclick=()=>{try{persist()}catch(e){};if(imageURL){URL.revokeObjectURL(imageURL);imageURL='';}image=null;pending=null;showClassScreen();};
+bindEnglishNumericInput('qCount');bindEnglishNumericInput('perMark');bindEnglishNumericInput('negative');
+renderClassTiles();
+window.addEventListener('pagehide',()=>{try{persist();}catch(e){}if(activePdfUrl)URL.revokeObjectURL(activePdfUrl);});
+document.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();}});
+
+</script>
+</body></html>
